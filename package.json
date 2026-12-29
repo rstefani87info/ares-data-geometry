@@ -1,0 +1,24 @@
+{
+  "name": "@ares/data-geometry",
+  "version": "1.0.0",
+  "description": "Geometry utilities",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "geometry",
+    "distance",
+    "euclidean"
+  ],
+  "author": "Roberto Stefani",
+  "license": "MIT",
+  "dependencies": {
+    "@ares/data-arrays": "workspace:^"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./*": "./src/*"
+  }
+}
