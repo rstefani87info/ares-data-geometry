@@ -69,6 +69,22 @@ export function isOverGeoDistance(value, expected) {
 export function isSameGeoDistance(value, expected) {
 	return isGeoDistanceComparison(value, expected, (distance, radius) => distance === radius);
 }
+function isValidLatitude(lat) {
+	return lat >= -90 && lat <= 90;
+}
+
+function isValidLongitude(lng) {
+	return lng >= -180 && lng <= 180;
+}
+
+function isValidGeoDistanceInput(target, numbers, dimensions) {
+	if (!dimensions || !target || target.length !== dimensions) {return false;}
+	if (numbers.some((number) => Number.isNaN(number)) || numbers.at(-1) < 0) {return false;}
+	if (!isValidLatitude(target[0]) || !isValidLatitude(numbers[0])) {return false;}
+	if (!isValidLongitude(target[1]) || !isValidLongitude(numbers[1])) {return false;}
+	return true;
+}
+
 function isGeoDistanceComparison(value, expected, comparison) {
 	const target = toNumericVector(value);
 	const parameters = isIterable(expected) && typeof expected !== "string"
@@ -79,17 +95,7 @@ function isGeoDistanceComparison(value, expected, comparison) {
 		? numbers.length - 1
 		: 0;
 
-	if (
-		!dimensions ||
-		numbers.some((number) => Number.isNaN(number)) ||
-		numbers.at(-1) < 0 ||
-		!target ||
-		target.length !== dimensions ||
-		target[0] < -90 || target[0] > 90 ||
-		numbers[0] < -90 || numbers[0] > 90 ||
-		target[1] < -180 || target[1] > 180 ||
-		numbers[1] < -180 || numbers[1] > 180
-	) {
+	if (!isValidGeoDistanceInput(target, numbers, dimensions)) {
 		return false;
 	}
 
@@ -122,7 +128,7 @@ function toNumericVector(value) {
 			? Object.values(value)
 			: [];
 	const coordinates = values
-		.filter((coordinate) => coordinate !== "" && coordinate != null && !Number.isNaN(Number(coordinate)))
+		.filter((coordinate) => coordinate !== "" && coordinate !== null && !Number.isNaN(Number(coordinate)))
 		.slice(0, 3)
 		.map(Number);
 	return coordinates.length === 2 || coordinates.length === 3
